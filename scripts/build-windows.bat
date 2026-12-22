@@ -27,7 +27,8 @@ if errorlevel 1 exit /b 1
 echo [4/4] Packaging Windows EXE (Setup + Portable)...
 call npm install --no-save electron electron-builder
 if errorlevel 1 exit /b 1
-call npx electron-builder --win --x64 --publish never
+for /f "delims=" %%v in ('node -p "require('./node_modules/electron/package.json').version"') do set ELECTRON_VER=%%v
+call npx electron-builder --win --x64 --publish never -c.electronVersion=%ELECTRON_VER%
 if errorlevel 1 exit /b 1
 
 echo.

@@ -33,7 +33,11 @@ jobs:
         run: npm install --no-save electron electron-builder
 
       - name: Package Windows EXE (NSIS + Portable)
-        run: npx electron-builder --win --x64 --publish never
+        shell: pwsh
+        run: |
+          $ev = (Get-Content node_modules/electron/package.json | ConvertFrom-Json).version
+          Write-Host "Packaging with Electron v$ev"
+          npx electron-builder --win --x64 --publish never "-c.electronVersion=$ev"
 
       - name: Upload Windows EXE artifacts
         uses: actions/upload-artifact@v4

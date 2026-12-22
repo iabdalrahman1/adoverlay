@@ -3,6 +3,7 @@ productName: TikOverlay
 copyright: Copyright © 2026 TikOverlay
 
 extraMetadata:
+  name: tikoverlay
   main: electron/main.cjs
 
 directories:
@@ -23,6 +24,9 @@ files:
   - "!node_modules/typescript/**/*"
   - "!node_modules/eslint/**/*"
   - "!node_modules/@types/**/*"
+  - "!node_modules/tsx/**/*"
+  - "!node_modules/esbuild/**/*"
+  - "!node_modules/@esbuild/**/*"
 
 win:
   icon: electron/icon.png

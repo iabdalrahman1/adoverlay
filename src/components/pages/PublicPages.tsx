@@ -308,48 +308,103 @@ export function SupportPage() {
 }
 
 export function DownloadWindowsPage() {
-  const { locale, notify } = useApp();
+  const { locale, copyToClipboard } = useApp();
+  const exeUrl = (import.meta.env.VITE_WINDOWS_EXE_URL as string | undefined)?.trim() || '';
+  const localCmd = 'scripts\\build-windows.bat';
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-8">
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11131A] p-8 sm:p-10">
-        <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">Windows 10 / 11 · 64-bit</p>
-        <h1 className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
-          {tr(locale, 'تطبيق TikOverlay لنظام Windows', 'TikOverlay for Windows')}
-        </h1>
-        <p className="mt-3 text-slate-600 dark:text-slate-400 leading-relaxed">
-          {tr(
-            locale,
-            'تطبيق مكتبي خفيف يوفر اتصالاً محلياً مباشراً بـ OBS، وتوجيه صوت TTS، واختصارات لوحة المفاتيح لتفعيل التنبيهات أثناء اللعب.',
-            'A lightweight desktop companion delivering direct local OBS mode, TTS audio routing, and live alert hotkeys.'
-          )}
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() =>
-              notify(
-                'info',
-                tr(
-                  locale,
-                  'رابط المثبت الموقّع (.exe) يُدار من لوحة الإدارة قبل النشر العام.',
-                  'The signed Windows installer (.exe) URL is configured from the Admin Console prior to public release.'
-                )
-              )
-            }
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-gradient text-white text-sm font-bold cursor-pointer"
-          >
-            <Download className="w-4 h-4" />
-            {tr(locale, 'تنزيل النسخة المكتبية', 'Download Desktop Build')}
-          </button>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          <img
+            src="/src/assets/images/tikoverlay_app_icon_1797976539505.jpg"
+            alt="TikOverlay Desktop"
+            className="w-20 h-20 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg shrink-0"
+          />
+          <div>
+            <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+              Windows 10 / 11 · 64-bit · Electron Desktop
+            </p>
+            <h1 className="mt-1 text-3xl font-extrabold text-slate-900 dark:text-white">
+              {tr(locale, 'تطبيق TikOverlay لنظام Windows', 'TikOverlay for Windows')}
+            </h1>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              {tr(
+                locale,
+                'نسخة مكتبية (.exe) متكاملة تشغّل السيرفر المحلي (TikTok LIVE + WebSocket + OBS + مشغل الموسيقى) مع الواجهة داخل نافذة برنامج واحدة بدون الحاجة لتثبيت Node.js عند التشغيل.',
+                'Complete desktop (.exe) app bundling the local server (TikTok LIVE, WebSocket, OBS & audio engine) with the dashboard in one window — no Node.js needed to run.'
+              )}
+            </p>
+          </div>
         </div>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          {exeUrl ? (
+            <a
+              href={exeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-gradient text-white text-sm font-bold"
+            >
+              <Download className="w-4 h-4" />
+              {tr(locale, 'تحميل TikOverlay-Setup.exe', 'Download TikOverlay-Setup.exe')}
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                copyToClipboard(
+                  localCmd,
+                  tr(locale, 'تم نسخ أمر البناء للويندوز', 'Windows build command copied')
+                )
+              }
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-gradient text-white text-sm font-bold cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              {tr(locale, 'نسخ أمر بناء ملف EXE', 'Copy EXE Build Command')}
+            </button>
+          )}
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D0F16] p-5 space-y-2">
+            <div className="text-sm font-bold text-slate-900 dark:text-white">
+              {tr(locale, '1. البناء التلقائي عبر GitHub Actions', '1. Auto-Build via GitHub Actions')}
+            </div>
+            <ol className="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>{tr(locale, 'ارفع المشروع على GitHub من زر GitHub.', 'Push the project to your GitHub repo.')}</li>
+              <li>{tr(locale, 'افتح تبويب Actions واختر Build Windows EXE.', 'Open Actions and run Build Windows EXE.')}</li>
+              <li>{tr(locale, 'حمّل TikOverlay-Windows-EXE من قسم Artifacts.', 'Download TikOverlay-Windows-EXE from Artifacts.')}</li>
+            </ol>
+          </div>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0D0F16] p-5 space-y-2">
+            <div className="text-sm font-bold text-slate-900 dark:text-white">
+              {tr(locale, '2. البناء المباشر على جهازك الويندوز', '2. Build Locally on Windows')}
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              {tr(
+                locale,
+                'على جهاز مثبت فيه Node.js 20+ شغّل الملف scripts\\build-windows.bat وستجد نسختي Setup و Portable داخل مجلد release.',
+                'On a Windows PC with Node.js 20+, run scripts\\build-windows.bat to generate Setup and Portable .exe files in release/.'
+              )}
+            </p>
+            <code
+              dir="ltr"
+              className="block mt-2 px-3 py-2 rounded-lg bg-slate-900 text-cyan-300 text-xs font-mono-num"
+            >
+              {localCmd}
+            </code>
+          </div>
+        </div>
+
         <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
           <div>
             <div className="font-bold text-slate-900 dark:text-white">{tr(locale, 'النظام', 'OS')}</div>
             <div className="text-slate-600 dark:text-slate-400 mt-1">Windows 10 / 11 (x64)</div>
           </div>
           <div>
-            <div className="font-bold text-slate-900 dark:text-white">{tr(locale, 'الذاكرة', 'Memory')}</div>
-            <div className="text-slate-600 dark:text-slate-400 mt-1">4 GB RAM min</div>
+            <div className="font-bold text-slate-900 dark:text-white">{tr(locale, 'النسخ الناتجة', 'Outputs')}</div>
+            <div className="text-slate-600 dark:text-slate-400 mt-1">Setup.exe &amp; Portable.exe</div>
           </div>
           <div>
             <div className="font-bold text-slate-900 dark:text-white">{tr(locale, 'برامج البث', 'Broadcast Apps')}</div>
