@@ -6,6 +6,7 @@ import { FAQ_LIST, GUIDES_LIST } from '../../data/catalog';
 import { db, auth } from '../../firebase';
 import { tr } from '../../i18n/translations';
 import { playAlertSound } from '../../utils/sound';
+import { PWAInstallButton } from '../common/PWAInstallButton';
 import { LandingPage } from './LandingPage';
 
 export function GuidesPage() {
@@ -338,13 +339,14 @@ export function DownloadWindowsPage() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <PWAInstallButton />
           {exeUrl ? (
             <a
               href={exeUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-gradient text-white text-sm font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white text-sm font-bold"
             >
               <Download className="w-4 h-4" />
               {tr(locale, 'تحميل TikOverlay-Setup.exe', 'Download TikOverlay-Setup.exe')}
@@ -358,7 +360,7 @@ export function DownloadWindowsPage() {
                   tr(locale, 'تم نسخ أمر البناء للويندوز', 'Windows build command copied')
                 )
               }
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-gradient text-white text-sm font-bold cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white text-xs font-bold cursor-pointer"
             >
               <Download className="w-4 h-4" />
               {tr(locale, 'نسخ أمر بناء ملف EXE', 'Copy EXE Build Command')}

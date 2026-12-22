@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { ToastContainer } from './components/common/ToastContainer';
+import { OfflineIndicator } from './components/common/PWAInstallButton';
 import { LandingPage } from './components/pages/LandingPage';
 import { AuthPage, ProfilePage } from './components/pages/AuthPages';
 import {
@@ -65,6 +66,7 @@ export default function App() {
       <AppProvider>
         <AppRouter />
         <ToastContainer />
+        <OfflineIndicator />
       </AppProvider>
     </ErrorBoundary>
   );

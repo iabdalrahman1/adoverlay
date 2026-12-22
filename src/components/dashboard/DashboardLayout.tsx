@@ -32,6 +32,7 @@ import {
 import { useApp } from '../../contexts/AppContext';
 import { SECTION_LABELS, tr } from '../../i18n/translations';
 import { BrandLogo } from '../common/BrandLogo';
+import { PWAInstallButton } from '../common/PWAInstallButton';
 import { GlobalAudioEngine } from './GlobalAudioEngine';
 import { ViewerEventsModal } from './ViewerEventsModal';
 import type { DashboardSection, StreamPlatform } from '../../types/tikoverlay';
@@ -330,6 +331,7 @@ export function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton compact />
             <button
               type="button"
               onClick={toggleLocale}

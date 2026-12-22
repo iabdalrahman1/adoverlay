@@ -3,6 +3,7 @@ import { Globe, Menu, Moon, Sun, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { UI_COPY } from '../../i18n/translations';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 import type { PublicRoute } from '../../types/tikoverlay';
 
 export function Navbar() {
@@ -48,6 +49,8 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          <PWAInstallButton compact />
+
           <button
             type="button"
             onClick={toggleLocale}
@@ -130,7 +133,8 @@ export function Navbar() {
               {item.label}
             </button>
           ))}
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+            <PWAInstallButton compact />
             <button
               type="button"
               onClick={toggleLocale}
