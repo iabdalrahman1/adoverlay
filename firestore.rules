@@ -1,0 +1,220 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'iabdalrahman361@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data is map
+        && data.keys().hasAll(['uid', 'displayName', 'email', 'planId', 'planStatus', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'username', 'email', 'photoURL', 'language', 'timezone', 'notificationsEnabled', 'planId', 'planStatus', 'planStartedAt', 'planExpiresAt', 'role', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && (!('username' in data) || (data.username is string && data.username.size() <= 64))
+        && data.email is string && data.email.size() <= 160
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('language' in data) || data.language in ['ar', 'en'])
+        && (!('timezone' in data) || (data.timezone is string && data.timezone.size() <= 64))
+        && (!('notificationsEnabled' in data) || data.notificationsEnabled is bool)
+        && data.planId in ['free', 'monthly', 'quarterly', 'yearly']
+        && data.planStatus in ['active', 'canceled', 'expired']
+        && (!('planStartedAt' in data) || (data.planStartedAt is string && data.planStartedAt.size() <= 64))
+        && (!('planExpiresAt' in data) || (data.planExpiresAt is string && data.planExpiresAt.size() <= 64))
+        && data.role in ['user', 'admin']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidUserConfigItem(data, expectedOwner) {
+      return data is map
+        && data.keys().hasAll(['ownerId', 'kind', 'payload', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'kind', 'enabled', 'payload', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == expectedOwner
+        && (!('title' in data) || (data.title is string && data.title.size() <= 160))
+        && data.kind is string && data.kind.size() >= 1 && data.kind.size() <= 64
+        && (!('enabled' in data) || data.enabled is bool)
+        && data.payload is map
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidPlan(data) {
+      return data is map
+        && data.keys().hasAll(['id', 'nameAr', 'nameEn', 'priceUsd', 'interval', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'nameAr', 'nameEn', 'priceUsd', 'interval', 'active', 'featuresAr', 'featuresEn', 'updatedAt'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 64
+        && data.nameAr is string && data.nameAr.size() <= 100
+        && data.nameEn is string && data.nameEn.size() <= 100
+        && (data.priceUsd is number) && data.priceUsd >= 0 && data.priceUsd <= 10000
+        && data.interval in ['free', 'monthly', 'quarterly', 'yearly']
+        && data.active is bool
+        && (!('featuresAr' in data) || (data.featuresAr is list && data.featuresAr.size() <= 20))
+        && (!('featuresEn' in data) || (data.featuresEn is list && data.featuresEn.size() <= 20))
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidStoreAlert(data) {
+      return data is map
+        && data.keys().hasAll(['id', 'titleAr', 'titleEn', 'category', 'priceUsd', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'titleAr', 'titleEn', 'category', 'priceUsd', 'previewUrl', 'descriptionAr', 'descriptionEn', 'soundType', 'updatedAt'])
+        && data.id is string && data.id.size() <= 64
+        && data.titleAr is string && data.titleAr.size() <= 120
+        && data.titleEn is string && data.titleEn.size() <= 120
+        && data.category is string && data.category.size() <= 48
+        && (data.priceUsd is number) && data.priceUsd >= 0 && data.priceUsd <= 1000
+        && (!('previewUrl' in data) || (data.previewUrl is string && data.previewUrl.size() <= 500))
+        && (!('descriptionAr' in data) || (data.descriptionAr is string && data.descriptionAr.size() <= 400))
+        && (!('descriptionEn' in data) || (data.descriptionEn is string && data.descriptionEn.size() <= 400))
+        && (!('soundType' in data) || (data.soundType is string && data.soundType.size() <= 32))
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSupportTicket(data) {
+      return data is map
+        && data.keys().hasAll(['ownerId', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'subject', 'message', 'status', 'adminReply', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 160
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+        && data.status in ['open', 'answered', 'closed']
+        && (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 2000))
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidPublicOverlay(data) {
+      return data is map
+        && data.keys().hasAll(['ownerId', 'overlayType', 'config', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'overlayType', 'config', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.overlayType is string && data.overlayType.size() >= 1 && data.overlayType.size() <= 64
+        && data.config is map
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    // Users (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerified() && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().role == 'user';
+      allow update: if isValidId(userId) && isVerified() && isValidUserProfile(incoming()) && (
+        (isAdmin() && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt) ||
+        (isOwner(userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().role == existing().role
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'photoURL', 'language', 'timezone', 'notificationsEnabled', 'planId', 'planStatus', 'planStartedAt', 'planExpiresAt', 'updatedAt']))
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Owner-scoped dashboard configuration records
+      match /items/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(itemId) && isVerified()
+          && (isOwner(userId) || isAdmin())
+          && isValidUserConfigItem(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(itemId) && isVerified()
+          && isValidUserConfigItem(incoming(), userId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().ownerId == existing().ownerId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'kind', 'enabled', 'payload', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(itemId) && isVerified() && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Subscription plans catalog
+    match /plans/{planId} {
+      allow get: if isValidId(planId);
+      allow list: if true;
+      allow create, update: if isValidId(planId) && isAdmin() && isValidPlan(incoming());
+      allow delete: if isValidId(planId) && isAdmin();
+    }
+
+    // Alert Store catalog
+    match /storeAlerts/{alertId} {
+      allow get: if isValidId(alertId);
+      allow list: if true;
+      allow create, update: if isValidId(alertId) && isAdmin() && isValidStoreAlert(incoming());
+      allow delete: if isValidId(alertId) && isAdmin();
+    }
+
+    // Support Tickets
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow create: if isValidId(ticketId) && isVerified()
+        && isValidSupportTicket(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'open';
+      allow update: if isValidId(ticketId) && isVerified() && isValidSupportTicket(incoming()) && (
+        (isAdmin() && incoming().ownerId == existing().ownerId && incoming().createdAt == existing().createdAt) ||
+        (existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().status == existing().status
+          && incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'message', 'updatedAt']))
+      );
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+
+    // Public OBS Browser Source snapshots (exact doc get only, no list)
+    match /publicOverlays/{token} {
+      allow get: if isValidId(token);
+      allow list: if false;
+      allow create: if isValidId(token) && isVerified()
+        && isValidPublicOverlay(incoming())
+        && incoming().ownerId == request.auth.uid;
+      allow update: if isValidId(token) && isVerified()
+        && isValidPublicOverlay(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['overlayType', 'config', 'updatedAt']);
+      allow delete: if isValidId(token) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Admins registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}

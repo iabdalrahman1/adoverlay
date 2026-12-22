@@ -1,0 +1,47 @@
+appId: live.tikoverlay.desktop
+productName: TikOverlay
+copyright: Copyright © 2026 TikOverlay
+
+extraMetadata:
+  main: electron/main.cjs
+
+directories:
+  output: release
+
+# Disable asar so Express static serving, dist-server/server.mjs, and
+# tiktok-live-connector work identically to standard Node.js on Windows.
+asar: false
+
+files:
+  - electron/**/*
+  - dist/**/*
+  - dist-server/**/*
+  - package.json
+  - node_modules/**/*
+  - "!**/*.map"
+  - "!node_modules/vite/**/*"
+  - "!node_modules/typescript/**/*"
+  - "!node_modules/eslint/**/*"
+  - "!node_modules/@types/**/*"
+
+win:
+  icon: electron/icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: TikOverlay
+  artifactName: "${productName}-Setup-${version}.exe"
+
+portable:
+  artifactName: "${productName}-Portable-${version}.exe"

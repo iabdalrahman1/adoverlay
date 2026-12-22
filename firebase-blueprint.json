@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated creator profile, preferences, and subscription state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "language": { "type": "string", "enum": ["ar", "en"] },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "notificationsEnabled": { "type": "boolean" },
+        "planId": { "type": "string", "enum": ["free", "monthly", "quarterly", "yearly"] },
+        "planStatus": { "type": "string", "enum": ["active", "canceled", "expired"] },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "planId", "planStatus", "role", "createdAt", "updatedAt"]
+    },
+    "UserConfigItem": {
+      "title": "UserConfigItem",
+      "description": "Owner-scoped configuration document for overlays, goals, actions, bot commands, socials, challenges, alerts, music, recordings, scenes, events, or payments.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "enabled": { "type": "boolean" },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "kind", "payload", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Editable platform pricing tier managed by platform administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameAr": { "type": "string", "maxLength": 100 },
+        "nameEn": { "type": "string", "maxLength": 100 },
+        "priceUsd": { "type": "number" },
+        "interval": { "type": "string", "enum": ["free", "monthly", "quarterly", "yearly"] },
+        "active": { "type": "boolean" },
+        "features": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nameAr", "nameEn", "priceUsd", "interval", "active", "updatedAt"]
+    },
+    "StoreAlert": {
+      "title": "StoreAlert",
+      "description": "Visual alert store item managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "titleAr": { "type": "string", "maxLength": 120 },
+        "titleEn": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 48 },
+        "priceUsd": { "type": "number" },
+        "previewUrl": { "type": "string", "maxLength": 500 },
+        "descriptionAr": { "type": "string", "maxLength": 400 },
+        "descriptionEn": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "titleAr", "titleEn", "category", "priceUsd", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User support ticket visible to owner and platform admins.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "answered", "closed"] },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "PublicOverlay": {
+      "title": "PublicOverlay",
+      "description": "Non-PII snapshot of a creator OBS overlay or unified scene readable by exact token.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "overlayType": { "type": "string", "maxLength": 64 },
+        "config": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "overlayType", "config", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "UserProfile" }, "description": "Private user profile and subscription metadata" },
+    "/users/{userId}/items/{itemId}": { "schema": { "$ref": "UserConfigItem" }, "description": "Owner-scoped workspace records across all 21 dashboard modules" },
+    "/plans/{planId}": { "schema": { "$ref": "SubscriptionPlan" }, "description": "Platform pricing plans" },
+    "/storeAlerts/{alertId}": { "schema": { "$ref": "StoreAlert" }, "description": "Alert Store catalog items" },
+    "/supportTickets/{ticketId}": { "schema": { "$ref": "SupportTicket" }, "description": "Customer support tickets" },
+    "/publicOverlays/{token}": { "schema": { "$ref": "PublicOverlay" }, "description": "Public OBS Browser Source overlay configs keyed by exact token" },
+    "/admins/{uid}": { "schema": { "$ref": "UserProfile" }, "description": "Platform admin registry" }
+  }
+}
